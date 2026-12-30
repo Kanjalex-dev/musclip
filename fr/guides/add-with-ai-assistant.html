@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajouter des animations d’exercices avec votre assistant IA | Musclip</title>
+<meta name="description" content="Une consigne à coller dans votre assistant IA. Il ajoute cinq animations d’exercices offertes à votre app.">
+
+<link rel="canonical" href="https://musclip.iedigital.fr/fr/guides/add-with-ai-assistant.html">
+<link rel="alternate" hreflang="en" href="https://musclip.iedigital.fr/guides/add-with-ai-assistant.html">
+<link rel="alternate" hreflang="fr" href="https://musclip.iedigital.fr/fr/guides/add-with-ai-assistant.html">
+<link rel="alternate" hreflang="x-default" href="https://musclip.iedigital.fr/guides/add-with-ai-assistant.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Musclip"><meta property="og:title" content="Ajouter des animations d’exercices avec votre assistant IA | Musclip"><meta property="og:description" content="Une consigne à coller dans votre assistant IA. Il ajoute cinq animations d’exercices offertes à votre app."><meta property="og:url" content="https://musclip.iedigital.fr/fr/guides/add-with-ai-assistant.html"><meta property="og:image" content="https://musclip.iedigital.fr/partage.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0C2226">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site.css">
+<script src="../../site.js" defer></script>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="WCr20FF/ZKPx6+kgpqbaMg" async></script>
+</head>
+<body>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header class="tete"><a class="logo" href="../index.html">musclip</a>
+<nav aria-label="Principal" style="display:contents"><a href="../catalog.html">Catalogue</a><a href="../pack.html">Le pack</a></nav>
+<button type="button" hidden data-pause="Mettre les animations en pause" data-lire="Relancer les animations"></button>
+<a href="../../guides/add-with-ai-assistant.html" lang="en" hreflang="en" aria-label="English">EN</a></header>
+<main id="contenu">
+<section class="clair arrondi"><div class="boite texte"><h1>Laissez votre assistant IA ajouter les animations</h1>
+<p class="grand">Ouvrez votre projet, collez cette consigne dans votre assistant, puis vérifiez son plan avant qu’il ne change quoi que ce soit.</p>
+<p>La consigne est en anglais : les assistants la comprennent aussi bien, et vous répondront dans votre langue.</p>
+<pre lang="en" style="white-space:pre-wrap">Add looping exercise animations to this app.
+
+Source: https://github.com/Kanjalex-dev/musclip-samples (five exercises, male and female).
+1. Read musclip.json. Each entry has id, name_en, name_fr, muscle_en, muscle_fr, and a files object. Its keys look like &quot;male-mp4-480&quot; and &quot;female-webp-380&quot;; its values are file paths.
+2. Copy the MP4 files and musclip.json into this project&#x27;s assets. Use MP4 by default, and WebP only where a video cannot play.
+3. Build one reusable component that plays a file: muted, looping, inline, no controls, square, white background. Start from the repository example when it fits: examples/web, examples/ios (SwiftUI) or examples/react-native (Expo).
+4. Pause the animation when it is off screen, and do not autoplay when the user has asked for reduced motion.
+5. Let the user choose the male or female model once, and remember the choice.
+6. Find the files through musclip.json. Do not hard-code file names, so more exercises can be added later by replacing the JSON and the files.
+7. Read LICENSE.md and tell me about anything in my project that would not respect it.
+
+Show me the plan before you change files.</pre>
+<h2>Ce qu’elle fait</h2>
+<ul><li>Elle utilise les cinq exercices offerts, homme et femme. Aucun compte nécessaire.</li><li>Elle retrouve les fichiers grâce au JSON : passer au pack complet revient à remplacer des fichiers, pas du code.</li><li>Elle demande à l’assistant de lire la licence.</li></ul>
+<p>Un assistant peut se tromper : relisez les changements avant de publier.</p>
+<p><a href="https://github.com/Kanjalex-dev/musclip-samples">Voir les fichiers sur GitHub</a> · <a href="../pack.html">Voir le pack complet</a></p></div></section>
+</main>
+<footer class="pied"><span>Musclip, édité par IE Digital</span>
+<a href="../license.html">Licence</a>
+<a href="../terms.html">Conditions de vente</a>
+<a href="../privacy.html">Confidentialité</a>
+<a href="https://iedigital.fr/mentions-legales.html">Mentions légales</a>
+<a href="mailto:contact@iedigital.fr">contact@iedigital.fr</a></footer>
+</body>
+</html>

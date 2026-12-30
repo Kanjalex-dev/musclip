@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une animation en boucle dans React Native avec Expo | Musclip</title>
+<meta name="description" content="Lire un MP4 muet en boucle dans une app React Native avec expo-video. Un composant, sans boutons, cinq animations offertes pour essayer.">
+
+<link rel="canonical" href="https://musclip.iedigital.fr/fr/guides/react-native-looping-animation.html">
+<link rel="alternate" hreflang="en" href="https://musclip.iedigital.fr/guides/react-native-looping-animation.html">
+<link rel="alternate" hreflang="fr" href="https://musclip.iedigital.fr/fr/guides/react-native-looping-animation.html">
+<link rel="alternate" hreflang="x-default" href="https://musclip.iedigital.fr/guides/react-native-looping-animation.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Musclip"><meta property="og:title" content="Une animation en boucle dans React Native avec Expo | Musclip"><meta property="og:description" content="Lire un MP4 muet en boucle dans une app React Native avec expo-video. Un composant, sans boutons, cinq animations offertes pour essayer."><meta property="og:url" content="https://musclip.iedigital.fr/fr/guides/react-native-looping-animation.html"><meta property="og:image" content="https://musclip.iedigital.fr/partage.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0C2226">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site.css">
+<script src="../../site.js" defer></script>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="WCr20FF/ZKPx6+kgpqbaMg" async></script>
+</head>
+<body>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header class="tete"><a class="logo" href="../index.html">musclip</a>
+<nav aria-label="Principal" style="display:contents"><a href="../catalog.html">Catalogue</a><a href="../pack.html">Le pack</a></nav>
+<button type="button" hidden data-pause="Mettre les animations en pause" data-lire="Relancer les animations"></button>
+<a href="../../guides/react-native-looping-animation.html" lang="en" hreflang="en" aria-label="English">EN</a></header>
+<main id="contenu">
+<section class="clair arrondi"><div class="boite texte"><h1>Une animation en boucle dans React Native</h1>
+<p class="grand">Un petit composant lit un exercice en boucle, sans son ni boutons. Il fonctionne avec Expo et la bibliothèque expo-video.</p>
+<h2>Installer</h2>
+<pre lang="en">npx expo install expo-video</pre>
+<h2>Le composant</h2>
+<p>Copiez ce fichier dans votre projet :</p>
+<pre lang="en">import { useEffect } from &#x27;react&#x27;;
+import { AccessibilityInfo, StyleProp, ViewStyle } from &#x27;react-native&#x27;;
+import { useVideoPlayer, VideoSource, VideoView } from &#x27;expo-video&#x27;;
+
+type Props = {
+  source: VideoSource;
+  label: string;
+  active?: boolean;
+  style?: StyleProp&lt;ViewStyle&gt;;
+};
+
+/** A silent, looping exercise animation with no playback controls. */
+export function ExerciseLoop({ source, label, active = true, style }: Props) {
+  const player = useVideoPlayer(source, (p) =&gt; {
+    p.loop = true;
+    p.muted = true;
+    p.audioMixingMode = &#x27;mixWithOthers&#x27;;
+    p.keepScreenOnWhilePlaying = false;
+  });
+
+  useEffect(() =&gt; {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((reduced) =&gt; {
+      if (!mounted) return;
+      if (active &amp;&amp; !reduced) player.play();
+      else player.pause();
+    });
+    return () =&gt; {
+      mounted = false;
+    };
+  }, [active, player]);
+
+  return (
+    &lt;VideoView
+      player={player}
+      nativeControls={false}
+      contentFit=&quot;contain&quot;
+      accessible
+      accessibilityLabel={label}
+      style={[{ aspectRatio: 1, backgroundColor: &#x27;#fff&#x27; }, style]}
+    /&gt;
+  );
+}</pre>
+<p>Puis utilisez-le avec un fichier de votre app, ou avec une adresse web :</p>
+<pre lang="en">&lt;ExerciseLoop
+  source={require(&#x27;./assets/barbell-squat-male-480.mp4&#x27;)}
+  label=&quot;Barbell squat&quot;
+/&gt;</pre>
+<h2>Quatre détails qui comptent</h2>
+<ul><li>Coupez le son et laissez le lecteur se mêler aux autres sons, pour ne pas arrêter la musique de quelqu’un qui s’entraîne.</li><li>Désactivez le maintien de l’écran allumé. Il est actif par défaut, et une boucle décorative ne doit pas vider la batterie.</li><li>Dans une longue liste, mettez active à true seulement pour les lignes visibles. Chaque lecteur utilise de la mémoire.</li><li>Respectez le réglage de réduction des animations. Le composant le fait déjà : l’image reste fixe.</li></ul>
+<h2>Pourquoi un MP4 et pas un GIF</h2>
+<p>Le même squat pèse 121 Ko en MP4 et 2,4 Mo en GIF. <a href="../guides/swiftui-looping-animation.html">Voir la comparaison</a></p>
+<p class="discret">Écrit pour Expo SDK 58. Les types sont vérifiés avec le compilateur TypeScript ; le composant n’a pas été essayé sur tous les appareils.</p>
+<h2>Essayez avec de vrais fichiers</h2>
+<p>Cinq exercices, homme et femme, sont offerts pour votre app. Ils sont faits avec l’aide de l’IA, puis contrôlés un par un.</p>
+<p style="margin-top:28px"><a class="bouton nuit" href="../../musclip-5-free.zip" download>Télécharger 5 exercices offerts</a></p>
+<p><a href="https://github.com/Kanjalex-dev/musclip-samples">Les voir sur GitHub</a></p></div></section>
+</main>
+<footer class="pied"><span>Musclip, édité par IE Digital</span>
+<a href="../license.html">Licence</a>
+<a href="../terms.html">Conditions de vente</a>
+<a href="../privacy.html">Confidentialité</a>
+<a href="https://iedigital.fr/mentions-legales.html">Mentions légales</a>
+<a href="mailto:contact@iedigital.fr">contact@iedigital.fr</a></footer>
+</body>
+</html>
