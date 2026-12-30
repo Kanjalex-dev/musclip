@@ -4,6 +4,9 @@ var calme=matchMedia('(prefers-reduced-motion: reduce)').matches,pause=calme||li
 var V=$('video[data-ex]');
 function jouer(v){if(pause||!vus.has(v))v.pause();else{var p=v.play();if(p)p.catch(function(){})}}
 function source(v,s){var b=v.dataset.base+'m/'+v.dataset.ex+'-'+(v.dataset.sexe||s)+'-'+v.dataset.taille;v.poster=b+'.webp';v.src=b+'.mp4';jouer(v)}
+// origine : ?ref=github suit le visiteur de lien en lien, sans rien enregistrer, jusqu'à la commande
+var ref=(new URLSearchParams(location.search).get('ref')||'').replace(/[^\w-]/g,'').slice(0,40);
+if(ref)$('a[href]').forEach(function(a){if(a.origin===location.origin&&/\.html$/.test(a.pathname)&&a.getAttribute('href')[0]!=='#')a.search='?ref='+ref});
 // homme ou femme
 var sexe=lit('sexe')==='f'?'f':'h';
 function genre(s){sexe=s;$('[data-sexe-choix]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sexeChoix===s)});V.forEach(function(v){source(v,s)});$('[data-h]').forEach(function(e){e.textContent=e.dataset[s]})}
@@ -23,12 +26,13 @@ if(F){var net=function(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'
 K.forEach(function(k){var v=P.get(k);if(v)F.elements[k].value=v;if(F.elements[k].value==null||F.elements[k].selectedIndex===-1)F.elements[k].value=''});
 var tri=function(){var N=0,q=net(F.elements.q.value.trim()),A=K.some(function(k){return F.elements[k].value});C.forEach(function(a){var ok=net(a.dataset.texte).indexOf(q)>-1&&['muscle','kit','level'].every(function(k){return !F.elements[k].value||a.dataset[k]===F.elements[k].value});a.hidden=!ok;N+=ok});
 var e=d.getElementById('compte');e.textContent=N+' '+(N===1?e.dataset.un:e.dataset.plus);d.getElementById('vide').hidden=N>0;d.getElementById('vider').hidden=!A;
-var u=new URLSearchParams();K.forEach(function(k){if(F.elements[k].value)u.set(k,F.elements[k].value)});try{history.replaceState(null,'',location.pathname+(u+''?'?'+u:''))}catch(e){}};
+var u=new URLSearchParams();K.forEach(function(k){if(F.elements[k].value)u.set(k,F.elements[k].value)});try{history.replaceState(null,'',location.pathname+(ref&&u.set('ref',ref),u+''?'?'+u:''))}catch(e){}};
 F.oninput=F.onchange=tri;F.onsubmit=function(e){e.preventDefault()};d.getElementById('vider').onclick=function(){F.reset();tri();F.elements.q.focus()};tri()}
 // copier la ligne de code
 $('[data-copier]').forEach(function(b){if(!navigator.clipboard)return;b.hidden=false;b.onclick=function(){navigator.clipboard.writeText(d.getElementById('code').textContent).then(function(){var t=b.textContent;b.textContent=b.dataset.copier;setTimeout(function(){b.textContent=t},1800)}).catch(function(){})}});
 // livraison : la clé arrive dans l'adresse après le paiement, le navigateur déchiffre l'archive
-var A=d.getElementById('achat');if(A)A.addEventListener('submit',function(){ecrit('musclip-l',d.documentElement.lang)});
+var A=d.getElementById('achat');if(A&&ref){var I=d.createElement('input');I.type='hidden';I.name='client_reference_id';I.value=ref;A.appendChild(I)}
+if(A)A.addEventListener('submit',function(){ecrit('musclip-l',d.documentElement.lang)});
 var Z=d.getElementById('livraison');
 if(Z&&d.documentElement.lang==='en'&&lit('musclip-l')==='fr'&&new URLSearchParams(location.search).get('k')){location.replace('fr/download.html'+location.search);return}
 if(Z){var cle=new URLSearchParams(location.search).get('k')||lit('musclip-k'),etat=d.getElementById('etat'),oct=function(t){t=t.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(t),function(c){return c.charCodeAt(0)})};
