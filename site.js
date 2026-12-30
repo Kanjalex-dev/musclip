@@ -20,6 +20,11 @@ $('[data-teinte]').forEach(function(b){b.onclick=function(){d.documentElement.st
 // le geste, position par position
 var c=d.getElementById('curseur');
 if(c){var f=d.querySelector('.planche'),n=d.getElementById('num'),pos=function(){var k=+c.value;n.textContent=k+1;f.style.left=(-8+k/24*50)+'%';f.style.backgroundPosition=(k%5)*25+'% '+Math.floor(k/5)*25+'%'};c.oninput=pos;pos()}
+// netteté : 180 px contre 1080 px
+$('[data-compare]').forEach(function(i){var b=i.parentNode.querySelector('.compare'),m=function(){b.style.setProperty('--c',i.value+'%')};i.oninput=m;m()});
+// téléphone : le bouton d'achat reste visible quand le formulaire sort de l'écran
+var B=d.getElementById('barre'),Q=d.getElementById('achat');
+if(B&&Q&&'IntersectionObserver'in window){d.body.classList.add('avecbarre');new IntersectionObserver(function(L){B.hidden=L[0].isIntersecting}).observe(Q)}
 // catalogue
 var F=d.getElementById('filtres');
 if(F){var net=function(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()},C=$('.carte'),P=new URLSearchParams(location.search),K=['q','muscle','kit','level'];
