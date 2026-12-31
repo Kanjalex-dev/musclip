@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Looping exercise animation in Flutter | Musclip</title>
+<meta name="description" content="Play a silent, looping MP4 in a Flutter app with video_player. One widget, no controls, five free animations to test.">
+
+<link rel="canonical" href="https://musclip.iedigital.fr/guides/flutter-looping-animation.html">
+<link rel="alternate" hreflang="en" href="https://musclip.iedigital.fr/guides/flutter-looping-animation.html">
+<link rel="alternate" hreflang="fr" href="https://musclip.iedigital.fr/fr/guides/flutter-looping-animation.html">
+<link rel="alternate" hreflang="x-default" href="https://musclip.iedigital.fr/guides/flutter-looping-animation.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Musclip"><meta property="og:title" content="Looping exercise animation in Flutter | Musclip"><meta property="og:description" content="Play a silent, looping MP4 in a Flutter app with video_player. One widget, no controls, five free animations to test."><meta property="og:url" content="https://musclip.iedigital.fr/guides/flutter-looping-animation.html"><meta property="og:image" content="https://musclip.iedigital.fr/partage.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0C2226">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="WCr20FF/ZKPx6+kgpqbaMg" async></script>
+</head>
+<body>
+<a class="saut" href="#contenu">Skip to content</a>
+<header class="tete"><a class="logo" href="../index.html">musclip</a>
+<nav aria-label="Main" style="display:contents"><a href="../catalog.html">Catalog</a><a href="../pack.html">The pack</a></nav>
+<button type="button" hidden data-pause="Pause animations" data-lire="Play animations"></button>
+<a href="../fr/guides/flutter-looping-animation.html" lang="fr" hreflang="fr" aria-label="Français">FR</a></header>
+<main id="contenu">
+<section class="clair arrondi"><div class="boite texte"><h1>A looping animation in Flutter</h1>
+<p class="grand">One small widget plays an exercise in a loop, with no sound and no buttons. It works with the official video_player plugin.</p>
+<h2>Install</h2>
+<pre lang="en">flutter pub add video_player</pre>
+<p>Put your MP4 files in <code>assets/exercises/</code>, then declare the folder in <code>pubspec.yaml</code>:</p>
+<pre lang="en">flutter:
+  assets:
+    - assets/exercises/</pre>
+<h2>The widget</h2>
+<p>Save this file as <code>lib/exercise_loop.dart</code>:</p>
+<pre lang="en">import &#x27;package:flutter/widgets.dart&#x27;;
+import &#x27;package:video_player/video_player.dart&#x27;;
+
+/// A silent, looping exercise animation with no playback controls.
+class ExerciseLoop extends StatefulWidget {
+  const ExerciseLoop({
+    super.key,
+    required this.asset,
+    required this.label,
+    this.active = true,
+  });
+
+  /// Path of the MP4 file in your assets.
+  final String asset;
+
+  /// Name read by screen readers.
+  final String label;
+
+  /// Set to false for rows that are off screen.
+  final bool active;
+
+  @override
+  State&lt;ExerciseLoop&gt; createState() =&gt; _ExerciseLoopState();
+}
+
+class _ExerciseLoopState extends State&lt;ExerciseLoop&gt; {
+  late VideoPlayerController _controller;
+  bool _reduced = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _open();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduced = MediaQuery.disableAnimationsOf(context);
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(ExerciseLoop oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.asset != widget.asset) {
+      _controller.dispose();
+      _open();
+    } else {
+      _sync();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future&lt;void&gt; _open() async {
+    final controller = VideoPlayerController.asset(
+      widget.asset,
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    _controller = controller;
+    await controller.initialize();
+    if (!mounted || controller != _controller) return;
+    await controller.setLooping(true);
+    await controller.setVolume(0);
+    if (!mounted || controller != _controller) return;
+    setState(_sync);
+  }
+
+  void _sync() {
+    if (!_controller.value.isInitialized) return;
+    if (widget.active &amp;&amp; !_reduced) {
+      _controller.play();
+    } else {
+      _controller.pause();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: widget.label,
+      image: true,
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: ColoredBox(
+          color: const Color(0xFFFFFFFF),
+          child: _controller.value.isInitialized
+              ? VideoPlayer(_controller)
+              : null,
+        ),
+      ),
+    );
+  }
+}</pre>
+<p>Then use it anywhere:</p>
+<pre lang="en">const ExerciseLoop(
+  asset: &#x27;assets/exercises/barbell-squat-male-480.mp4&#x27;,
+  label: &#x27;Barbell squat&#x27;,
+)</pre>
+<h2>Four details that matter</h2>
+<ul><li>Set the volume to 0 and let the player mix with other sounds, so it does not stop the music of someone who is training. On the web, the mixing option is ignored.</li><li>Dispose of the controller when the widget goes away. The widget already does it, also when you change the file.</li><li>In a long list, set active to true only for the rows on screen. Every player uses memory.</li><li>Respect the reduced motion setting. The widget already does it: the image stays still.</li></ul>
+<h2>Why an MP4 and not a GIF</h2>
+<p>The same squat weighs 121 KB as an MP4 and 2.4 MB as a GIF. <a href="../guides/swiftui-looping-animation.html">See the comparison</a></p>
+<p class="discret">Written for Flutter 3.50 and video_player 2.14. The code passes the Flutter analyzer and was run in a web build; it has not been tested on every phone.</p>
+<h2>Try it with real files</h2>
+<p>Five exercises, male and female, are free to use in your app. They are made with the help of AI, then checked one by one.</p>
+<p style="margin-top:28px"><a class="bouton nuit" href="../musclip-5-free.zip" download>Download 5 free exercises</a></p>
+<p><a href="https://github.com/Kanjalex-dev/musclip-samples">See them on GitHub</a></p></div></section>
+</main>
+<footer class="pied"><span>Musclip, published by IE Digital</span>
+<a href="../license.html">License</a>
+<a href="../terms.html">Terms of sale</a>
+<a href="../privacy.html">Privacy</a>
+<a href="https://iedigital.fr/en/mentions-legales.html">Legal notice</a>
+<a href="mailto:contact@iedigital.fr">contact@iedigital.fr</a></footer>
+</body>
+</html>

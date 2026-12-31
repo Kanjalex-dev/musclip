@@ -104,3 +104,5 @@ input[data-compare]{max-width:none}
 #achat{scroll-margin-top:24px}
 @media(min-width:900px){.barre{display:none!important}}
 @media(max-width:899px){.avecbarre{padding-bottom:76px}}
+
+#packs td:last-child,#packs th:last-child{white-space:normal}#packs .pile>*{min-width:0;max-width:100%}@media(max-width:600px){#packs th,#packs td{padding-right:12px;font-size:16px}#packs caption{font-size:20px}}

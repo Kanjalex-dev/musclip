@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation d’exercice en boucle avec Flutter | Musclip</title>
+<meta name="description" content="Jouer un MP4 muet et en boucle dans une app Flutter avec video_player. Un widget, aucun bouton, cinq animations offertes pour tester.">
+
+<link rel="canonical" href="https://musclip.iedigital.fr/fr/guides/flutter-looping-animation.html">
+<link rel="alternate" hreflang="en" href="https://musclip.iedigital.fr/guides/flutter-looping-animation.html">
+<link rel="alternate" hreflang="fr" href="https://musclip.iedigital.fr/fr/guides/flutter-looping-animation.html">
+<link rel="alternate" hreflang="x-default" href="https://musclip.iedigital.fr/guides/flutter-looping-animation.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Musclip"><meta property="og:title" content="Animation d’exercice en boucle avec Flutter | Musclip"><meta property="og:description" content="Jouer un MP4 muet et en boucle dans une app Flutter avec video_player. Un widget, aucun bouton, cinq animations offertes pour tester."><meta property="og:url" content="https://musclip.iedigital.fr/fr/guides/flutter-looping-animation.html"><meta property="og:image" content="https://musclip.iedigital.fr/partage.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0C2226">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site.css">
+<script src="../../site.js" defer></script>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="WCr20FF/ZKPx6+kgpqbaMg" async></script>
+</head>
+<body>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header class="tete"><a class="logo" href="../index.html">musclip</a>
+<nav aria-label="Principal" style="display:contents"><a href="../catalog.html">Catalogue</a><a href="../pack.html">Le pack</a></nav>
+<button type="button" hidden data-pause="Mettre les animations en pause" data-lire="Relancer les animations"></button>
+<a href="../../guides/flutter-looping-animation.html" lang="en" hreflang="en" aria-label="English">EN</a></header>
+<main id="contenu">
+<section class="clair arrondi"><div class="boite texte"><h1>Une animation en boucle avec Flutter</h1>
+<p class="grand">Un petit widget joue un exercice en boucle, sans son ni bouton. Il fonctionne avec l’extension officielle video_player.</p>
+<h2>Installer</h2>
+<pre lang="en">flutter pub add video_player</pre>
+<p>Placez vos MP4 dans <code>assets/exercises/</code>, puis déclarez le dossier dans <code>pubspec.yaml</code> :</p>
+<pre lang="en">flutter:
+  assets:
+    - assets/exercises/</pre>
+<h2>Le widget</h2>
+<p>Enregistrez ce fichier sous <code>lib/exercise_loop.dart</code> :</p>
+<pre lang="en">import &#x27;package:flutter/widgets.dart&#x27;;
+import &#x27;package:video_player/video_player.dart&#x27;;
+
+/// A silent, looping exercise animation with no playback controls.
+class ExerciseLoop extends StatefulWidget {
+  const ExerciseLoop({
+    super.key,
+    required this.asset,
+    required this.label,
+    this.active = true,
+  });
+
+  /// Path of the MP4 file in your assets.
+  final String asset;
+
+  /// Name read by screen readers.
+  final String label;
+
+  /// Set to false for rows that are off screen.
+  final bool active;
+
+  @override
+  State&lt;ExerciseLoop&gt; createState() =&gt; _ExerciseLoopState();
+}
+
+class _ExerciseLoopState extends State&lt;ExerciseLoop&gt; {
+  late VideoPlayerController _controller;
+  bool _reduced = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _open();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduced = MediaQuery.disableAnimationsOf(context);
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(ExerciseLoop oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.asset != widget.asset) {
+      _controller.dispose();
+      _open();
+    } else {
+      _sync();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future&lt;void&gt; _open() async {
+    final controller = VideoPlayerController.asset(
+      widget.asset,
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    _controller = controller;
+    await controller.initialize();
+    if (!mounted || controller != _controller) return;
+    await controller.setLooping(true);
+    await controller.setVolume(0);
+    if (!mounted || controller != _controller) return;
+    setState(_sync);
+  }
+
+  void _sync() {
+    if (!_controller.value.isInitialized) return;
+    if (widget.active &amp;&amp; !_reduced) {
+      _controller.play();
+    } else {
+      _controller.pause();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: widget.label,
+      image: true,
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: ColoredBox(
+          color: const Color(0xFFFFFFFF),
+          child: _controller.value.isInitialized
+              ? VideoPlayer(_controller)
+              : null,
+        ),
+      ),
+    );
+  }
+}</pre>
+<p>Utilisez-le ensuite où vous voulez :</p>
+<pre lang="en">const ExerciseLoop(
+  asset: &#x27;assets/exercises/barbell-squat-male-480.mp4&#x27;,
+  label: &#x27;Barbell squat&#x27;,
+)</pre>
+<h2>Quatre détails qui comptent</h2>
+<ul><li>Mettez le volume à 0 et laissez le lecteur se mélanger aux autres sons, pour ne pas couper la musique de quelqu’un qui s’entraîne. Sur le web, cette option de mélange est ignorée.</li><li>Libérez le contrôleur quand le widget disparaît. Le widget le fait déjà, y compris quand vous changez de fichier.</li><li>Dans une longue liste, mettez active à true seulement pour les lignes visibles. Chaque lecteur consomme de la mémoire.</li><li>Respectez le réglage de réduction des animations. Le widget le fait déjà : l’image reste fixe.</li></ul>
+<h2>Pourquoi un MP4 et pas un GIF</h2>
+<p>Le même squat pèse 121 Ko en MP4 et 2,4 Mo en GIF. <a href="../guides/swiftui-looping-animation.html">Voir la comparaison</a></p>
+<p class="discret">Écrit pour Flutter 3.50 et video_player 2.14. Le code passe l’analyseur de Flutter et a été lancé dans une version web ; il n’a pas été testé sur tous les téléphones.</p>
+<h2>Essayez avec de vrais fichiers</h2>
+<p>Cinq exercices, homme et femme, sont offerts pour votre app. Ils sont faits avec l’aide de l’IA, puis contrôlés un par un.</p>
+<p style="margin-top:28px"><a class="bouton nuit" href="../../musclip-5-free.zip" download>Télécharger 5 exercices offerts</a></p>
+<p><a href="https://github.com/Kanjalex-dev/musclip-samples">Les voir sur GitHub</a></p></div></section>
+</main>
+<footer class="pied"><span>Musclip, édité par IE Digital</span>
+<a href="../license.html">Licence</a>
+<a href="../terms.html">Conditions de vente</a>
+<a href="../privacy.html">Confidentialité</a>
+<a href="https://iedigital.fr/mentions-legales.html">Mentions légales</a>
+<a href="mailto:contact@iedigital.fr">contact@iedigital.fr</a></footer>
+</body>
+</html>
